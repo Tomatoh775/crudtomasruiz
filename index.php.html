@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema CRUD - Nota Acumulativa</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        .menu {
+            margin: 20px 0;
+            display: flex;
+            gap: 10px;
+        }
+        .menu button {
+            padding: 10px 15px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .menu button:hover {
+            background: #45a049;
+        }
+        .form-section {
+            display: none;
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .form-section.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        input[readonly] {
+            background-color: #f5f5f5;
+        }
+        button {
+            padding: 10px 15px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover {
+            background: #0b7dda;
+        }
+        .btn-danger {
+            background: #f44336;
+        }
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success {
+            background: #dff0d8;
+            color: #3c763d;
+            border: 1px solid #d6e9c6;
+        }
+        .error {
+            background: #f2dede;
+            color: #a94442;
+            border: 1px solid #ebccd1;
+        }
+    </style>
+</head>
+<body>
+    <h1>Sistema CRUD - Nota Acumulativa</h1>
+    <p>Por: Tomás Ruiz</p>
+    
+    <div class="menu">
+        <button onclick="showSection('agregar')">Agregar</button>
+        <button onclick="showSection('eliminar')">Eliminar</button>
+        <button onclick="showSection('modificar')">Modificar</button>
+    </div>
+    
+    <!-- Sección Agregar -->
+    <div id="agregar" class="form-section">
+        <h2>Agregar Persona</h2>
+        <div id="message-agregar" class="message" style="display:none"></div>
+        
+        <div class="form-group">
+            <label for="rut">RUT:</label>
+            <input type="text" id="rut" placeholder="12345678-9">
+        </div>
+        <div class="form-group">
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre">
+        </div>
+        <div class="form-group">
+            <label for="apellido">Apellido:</label>
+            <input type="text" id="apellido">
+        </div>
+        <div class="form-group">
+            <label for="sexo">Sexo:</label>
+            <select id="sexo">
+                <option value="">Seleccione...</option>
+                <option value="M">Masculino</option>
+                <option value="F">Femenino</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="region">Región:</label>
+            <select id="region">
+                <option value="">Seleccione...</option>
+                <option value="Metropolitana">Metropolitana</option>
+                <option value="Valparaíso">Valparaíso</option>
+                <option value="Biobío">Biobío</option>
+                <!-- Otras regiones -->
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="fono">Teléfono:</label>
+            <input type="text" id="fono">
+        </div>
+        <button onclick="agregarPersona()">Agregar Persona</button>
+    </div>
+    
+    <!-- Sección Eliminar -->
+    <div id="eliminar" class="form-section">
+        <h2>Eliminar Persona</h2>
+        <div id="message-eliminar" class="message" style="display:none"></div>
+        
+        <div class="form-group">
+            <label for="rut-eliminar">Buscar por RUT:</label>
+            <input type="text" id="rut-eliminar" placeholder="12345678-9">
+            <button onclick="buscarParaEliminar()">Buscar</button>
+        </div>
+        
+        <div id="resultados-eliminar" style="display:none">
+            <h3>Datos de la Persona</h3>
+            <div class="form-group">
+                <label for="eliminar-nombre">Nombre:</label>
+                <input type="text" id="eliminar-nombre" readonly>
+            </div>
+            <div class="form-group">
+                <label for="eliminar-apellido">Apellido:</label>
+                <input type="text" id="eliminar-apellido" readonly>
+            </div>
+            <div class="form-group">
+                <label for="eliminar-sexo">Sexo:</label>
+                <input type="text" id="eliminar-sexo" readonly>
+            </div>
+            <div class="form-group">
+                <label for="eliminar-region">Región:</label>
+                <input type="text" id="eliminar-region" readonly>
+            </div>
+            <div class="form-group">
+                <label for="eliminar-fono">Teléfono:</label>
+                <input type="text" id="eliminar-fono" readonly>
+            </div>
+            <button class="btn-danger" onclick="eliminarPersona()">Eliminar Persona</button>
+        </div>
+    </div>
+    
+    <!-- Sección Modificar -->
+    <div id="modificar" class="form-section">
+        <h2>Modificar Persona</h2>
+        <div id="message-modificar" class="message" style="display:none"></div>
+        
+        <div class="form-group">
+            <label for="rut-modificar">Buscar por RUT:</label>
+            <input type="text" id="rut-modificar" placeholder="12345678-9">
+            <button onclick="buscarParaModificar()">Buscar</button>
+        </div>
+        
+        <div id="resultados-modificar" style="display:none">
+            <h3>Datos de la Persona</h3>
+            <div class="form-group">
+                <label for="modificar-rut">RUT (no editable):</label>
+                <input type="text" id="modificar-rut" readonly>
+            </div>
+            <div class="form-group">
+                <label for="modificar-nombre">Nombre (no editable):</label>
+                <input type="text" id="modificar-nombre" readonly>
+            </div>
+            <div class="form-group">
+                <label for="modificar-apellido">Apellido (no editable):</label>
+                <input type="text" id="modificar-apellido" readonly>
+            </div>
+            <div class="form-group">
+                <label for="modificar-sexo">Sexo:</label>
+                <select id="modificar-sexo">
+                    <option value="M">Masculino</option>
+                    <option value="F">Femenino</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="modificar-region">Región:</label>
+                <select id="modificar-region">
+                    <option value="Metropolitana">Metropolitana</option>
+                    <option value="Valparaíso">Valparaíso</option>
+                    <option value="Biobío">Biobío</option>
+                    <!-- Otras regiones -->
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="modificar-fono">Teléfono:</label>
+                <input type="text" id="modificar-fono">
+            </div>
+            <button onclick="modificarPersona()">Modificar Persona</button>
+        </div>
+    </div>
+
+    <script>
+        // Almacenamiento en localStorage
+        let personas = JSON.parse(localStorage.getItem('personas')) || [];
+        
+        // Mostrar sección seleccionada
+        function showSection(sectionId) {
+            document.querySelectorAll('.form-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+        }
+        
+        // Mostrar la sección de agregar por defecto
+        showSection('agregar');
+        
+        // Función para agregar una persona
+        function agregarPersona() {
+            const rut = document.getElementById('rut').value;
+            const nombre = document.getElementById('nombre').value;
+            const apellido = document.getElementById('apellido').value;
+            const sexo = document.getElementById('sexo').value;
+            const region = document.getElementById('region').value;
+            const fono = document.getElementById('fono').value;
+            
+            // Validación
+            if (!rut || !nombre || !apellido || !sexo || !region || !fono) {
+                showMessage('message-agregar', 'Por favor, complete todos los campos.', 'error');
+                return;
+            }
+            
+            // Verificar si el RUT ya existe
+            if (personas.some(persona => persona.rut === rut)) {
+                showMessage('message-agregar', 'El RUT ya existe en el sistema.', 'error');
+                return;
+            }
+            
+            // Agregar la persona
+            personas.push({ rut, nombre, apellido, sexo, region, fono });
+            localStorage.setItem('personas', JSON.stringify(personas));
+            
+            // Limpiar el formulario
+            document.getElementById('rut').value = '';
+            document.getElementById('nombre').value = '';
+            document.getElementById('apellido').value = '';
+            document.getElementById('sexo').value = '';
+            document.getElementById('region').value = '';
+            document.getElementById('fono').value = '';
+            
+            // Mostrar mensaje de éxito
+            showMessage('message-agregar', 'Persona agregada correctamente.', 'success');
+        }
+        
+        // Función para buscar persona para eliminar
+        function buscarParaEliminar() {
+            const rut = document.getElementById('rut-eliminar').value;
+            
+            if (!rut) {
+                showMessage('message-eliminar', 'Por favor, ingrese un RUT.', 'error');
+                return;
+            }
+            
+            const persona = personas.find(p => p.rut === rut);
+            
+            if (!persona) {
+                showMessage('message-eliminar', 'No se encontró ninguna persona con ese RUT.', 'error');
+                document.getElementById('resultados-eliminar').style.display = 'none';
+                return;
+            }
+            
+            // Llenar el formulario con los datos
+            document.getElementById('eliminar-nombre').value = persona.nombre;
+            document.getElementById('eliminar-apellido').value = persona.apellido;
+            document.getElementById('eliminar-sexo').value = persona.sexo === 'M' ? 'Masculino' : 'Femenino';
+            document.getElementById('eliminar-region').value = persona.region;
+            document.getElementById('eliminar-fono').value = persona.fono;
+            
+            // Mostrar resultados
+            document.getElementById('resultados-eliminar').style.display = 'block';
+            document.getElementById('message-eliminar').style.display = 'none';
+        }
+        
+        // Función para eliminar persona
+        function eliminarPersona() {
+            const rut = document.getElementById('rut-eliminar').value;
+            
+            // Eliminar la persona del array
+            personas = personas.filter(persona => persona.rut !== rut);
+            localStorage.setItem('personas', JSON.stringify(personas));
+            
+            // Ocultar resultados y limpiar formulario
+            document.getElementById('resultados-eliminar').style.display = 'none';
+            document.getElementById('rut-eliminar').value = '';
+            
+            // Mostrar mensaje de éxito
+            showMessage('message-eliminar', 'Persona eliminada correctamente.', 'success');
+        }
+        
+        // Función para buscar persona para modificar
+        function buscarParaModificar() {
+            const rut = document.getElementById('rut-modificar').value;
+            
+            if (!rut) {
+                showMessage('message-modificar', 'Por favor, ingrese un RUT.', 'error');
+                return;
+            }
+            
+            const persona = personas.find(p => p.rut === rut);
+            
+            if (!persona) {
+                showMessage('message-modificar', 'No se encontró ninguna persona con ese RUT.', 'error');
+                document.getElementById('resultados-modificar').style.display = 'none';
+                return;
+            }
+            
+            // Llenar el formulario con los datos
+            document.getElementById('modificar-rut').value = persona.rut;
+            document.getElementById('modificar-nombre').value = persona.nombre;
+            document.getElementById('modificar-apellido').value = persona.apellido;
+            document.getElementById('modificar-sexo').value = persona.sexo;
+            document.getElementById('modificar-region').value = persona.region;
+            document.getElementById('modificar-fono').value = persona.fono;
+            
+            // Mostrar resultados
+            document.getElementById('resultados-modificar').style.display = 'block';
+            document.getElementById('message-modificar').style.display = 'none';
+        }
+        
+        // Función para modificar persona
+        function modificarPersona() {
+            const rut = document.getElementById('modificar-rut').value;
+            const sexo = document.getElementById('modificar-sexo').value;
+            const region = document.getElementById('modificar-region').value;
+            const fono = document.getElementById('modificar-fono').value;
+            
+            // Validación
+            if (!sexo || !region || !fono) {
+                showMessage('message-modificar', 'Por favor, complete todos los campos.', 'error');
+                return;
+            }
+            
+            // Encontrar y actualizar la persona
+            const index = personas.findIndex(persona => persona.rut === rut);
+            if (index !== -1) {
+                personas[index].sexo = sexo;
+                personas[index].region = region;
+                personas[index].fono = fono;
+                
+                localStorage.setItem('personas', JSON.stringify(personas));
+                
+                // Mostrar mensaje de éxito
+                showMessage('message-modificar', 'Persona modificada correctamente.', 'success');
+                
+                // Ocultar resultados después de un tiempo
+                setTimeout(() => {
+                    document.getElementById('resultados-modificar').style.display = 'none';
+                    document.getElementById('rut-modificar').value = '';
+                }, 2000);
+            }
+        }
+        
+        // Función para mostrar mensajes
+        function showMessage(elementId, message, type) {
+            const messageElement = document.getElementById(elementId);
+            messageElement.textContent = message;
+            messageElement.className = `message ${type}`;
+            messageElement.style.display = 'block';
+            
+            // Ocultar el mensaje después de 5 segundos
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
